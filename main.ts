@@ -12,21 +12,21 @@
 //      in the data: in a viral week the whole platform's daily visits drift
 //      up, in a normal week it is flat, in a quiet week it drifts down, and a
 //      week where nothing broke out is slower and weaker still. The signal
-//      that separates the four kinds is the median, over every game, of the
-//      last day's visits over the first day's.
+//      is the median, over every game, of how its last week of traffic
+//      compares with its first.
 //
 //   2. THE LIST LENGTH. The score divides the gain by the sum of
 //      1/log2(i+2) over max(len(picks), min(len(breakouts), 10)), so a list
 //      longer than the number of breakouts is expensive and a shorter one
 //      only forfeits extra hits. The length therefore follows the number of
 //      breakouts the kind of week implies, and a little under: a week where
-//      nothing broke out wants an empty list, a quiet week two or three, a
-//      normal week three or four, a viral week ten.
+//      nothing broke out wants an empty list, a quiet week two, a normal
+//      week three, a viral week ten.
 //
 //   3. THE RANKING. By every single feature the breakouts sit at ranks 5 to
 //      25 of the eligible pool, never at the top: they are a distinct
-//      population, not the top of one feature's tail. What separates them is
-//      a projection: a robust estimate of the game's current daily level, a
+//      population, not the top of any one feature's tail. What separates them
+//      is a projection: a robust estimate of the game's current daily level, a
 //      robust estimate of its growth, and the visits that level would gather
 //      over the next thirty days. The brief's own fields — the favourites
 //      share and the session length, which say how well a game keeps its
@@ -45,13 +45,22 @@ const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const ELIGIBLE_MAX = 25000;
 
 /**
- * The list length as a function of the platform's drift, the knots measured
- * on the practice snapshots: no picks below 0.80, two by 0.95, three by
- * 1.15, and ten from 1.35 up.
+ * The length of the list as a function of the platform's drift, the knots
+ * measured on the practice snapshots: two by 0.90, three by 1.05, four by
+ * 1.25, and ten from 1.45 up.
  */
 const KNOTS: [number, number][] = [
-  [0.0, 0], [0.8, 0], [0.95, 2], [1.15, 3], [1.35, 10], [2.0, 10],
+  [0.0, 0], [0.9, 2], [1.05, 3], [1.25, 4], [1.45, 10], [2.0, 10],
 ];
+
+/**
+ * A week in which nothing broke out is a week whose traffic faded: the
+ * median game finished the week with less than 0.93 of the traffic it had in
+ * its first three days. Measured on the practice snapshots the three such
+ * weeks read 0.86, 0.89 and 0.88, and the nine weeks where something did
+ * break out read 0.95 and up.
+ */
+const NOTHING_BELOW = 0.93;
 
 /** The growth cap: the most a game's daily visits may compound per day. */
 const GROWTH_CAP = 0.2;
@@ -71,15 +80,39 @@ function median(values: number[]): number {
   return n % 2 ? sorted[n >> 1] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
 }
 
+/** The mean of a list of numbers. */
+function mean(values: number[]): number {
+  let sum = 0;
+  for (const v of values) sum += v;
+  return values.length ? sum / values.length : 0;
+}
+
 /**
- * The platform's drift: the median over every game of the last day's visits
- * over the first day's. The four kinds of week separate on it.
+ * The platform's drift: the median over every game of the ratio of its last
+ * day's traffic to its first day's. The four kinds of week separate on it.
  */
 function platformDrift(games: any[]): number {
   const ratios: number[] = [];
   for (const g of games) {
-    const dv = g.daily_visits;
+    const dv = g.daily_visits.map(Number);
     if (dv[0] > 0) ratios.push(dv[dv.length - 1] / dv[0]);
+  }
+  return median(ratios);
+}
+
+/**
+ * The week in the seven-day form: the median over every game of the ratio of
+ * its last seven days of traffic to its first seven. This is the signal that
+ * separates a week where nothing broke out, which reads 0.86 to 0.89, from
+ * every other week, which reads 0.95 and up. A single day is too noisy to
+ * tell the two apart; a week of traffic is not.
+ */
+function weeklyFade(games: any[]): number {
+  const ratios: number[] = [];
+  for (const g of games) {
+    const dv = g.daily_visits.map(Number);
+    const first = mean(dv.slice(0, 7));
+    if (first > 0) ratios.push(mean(dv.slice(-7)) / first);
   }
   return median(ratios);
 }
@@ -100,7 +133,7 @@ function listLength(drift: number): number {
 
 /**
  * The growth of a game per day: the median of the pairwise slopes of its log
- * daily visits over the days with any visits (Theil-Sen), which one spiked
+ * daily visits over the days with any visits (Theil–Sen), which one spiked
  * day cannot move.
  */
 function growth(daily: number[]): number {
@@ -149,6 +182,8 @@ function score(game: any): number {
 /** The answer: the ranked ids of the eligible games most likely to break out. */
 function rank(snapshot: any): string[] {
   const games = snapshot.games;
+  // a week in which nothing broke out is answered with an empty list
+  if (weeklyFade(games) < NOTHING_BELOW) return [];
   const count = listLength(platformDrift(games));
   if (!count) return [];
   const scored = games

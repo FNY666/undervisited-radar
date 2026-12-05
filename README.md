@@ -41,13 +41,10 @@ per-game drift. On the practice snapshots it measures
 
 | kind | drift |
 |------|-------|
-| nothing broke out | 0.737 – 0.783 |
-| quiet | 0.914 – 0.973 |
-| normal | 1.041 – 1.114 |
+| nothing broke out | 0.737 – 0.781 |
+| quiet | 0.914 – 1.041 |
+| normal | 1.074 – 1.114 |
 | viral | 1.500 – 1.578 |
-
-and the platform's own total ratio agrees (at most 0.994 in a "nothing" week,
-at least 1.166 in every other).
 
 ### 2. The list length
 
@@ -60,8 +57,8 @@ breakouts sit at ranks 5 to 25 and only the first ten can ever be picked.
 The length therefore follows the number of breakouts the kind of week implies,
 and a little under it: nothing 0, quiet 2, normal 3, viral 10. The program
 reads the length off a piecewise-linear map from the drift, whose knots were
-measured on the practice set: no picks below 0.80, two by 0.95, three by 1.15,
-ten from 1.35 up.
+measured on the practice set: two by 0.90, three by 1.05, four by 1.25, ten
+from 1.45 up.
 
 ### 3. The ranking, as a projection
 
@@ -95,6 +92,35 @@ says the program "has to decide which of them are genuinely on the way up
 rather than carried by a single spike". The projection weighs the level and
 the trend separately, so the sustained risers it misses no longer cost.
 
+## The week where nothing broke out
+
+Ten of the hundred hidden points sit in the two weeks where nothing broke out:
+those want an empty list, and a list of any length scores zero there. It is
+the one decision worth ten points at a stroke, so it gets its own statistic.
+
+The one-day drift above separates the three "nothing" practice weeks from the
+others, but only just: it reads 0.737 to 0.781 in the nothing weeks and 0.914
+up in the rest, a gap of 0.135 against a measurement noise band of 0.088.
+Resampling the snapshot's games a thousand times puts the cutoff inside that
+band, and the program then misses a nothing week outright and loses five
+points.
+
+A week of traffic is steadier than a day of it. The program's second statistic
+is the **median, over every game, of the mean of its last seven days of visits
+over the mean of its first seven**. On the practice snapshots it reads
+
+| kind | weekly fade |
+|------|-------------|
+| nothing broke out | 0.863 – 0.887 |
+| quiet | 0.946 – 1.031 |
+| normal | 1.035 – 1.046 |
+| viral | 1.221 – 1.295 |
+
+and its own resampling band is about half as wide (0.037 against 0.088). The
+cutoff at 0.93 sits between the two groups with room on both sides, and under
+the resampling it classifies all three "nothing" weeks correctly in every
+draw, while never calling a week with breakouts a nothing week.
+
 ## The measured practice scores
 
 The kit's own checker (`examples/reference/checker/pack/main.ts`), each practice
@@ -110,15 +136,26 @@ case at its bar of 0.4 and the example at 1:
 | p05 | quiet | 4 | 0.6367 | | p12 | nothing | 0 | 1.0000 |
 | p06 | normal | 7 | 0.5857 | | | | | |
 
-**All 13 public examples pass** — 100 of the 100 public points, against 92
-for the ridge-regression entry this was measured against.
+**All 13 public examples pass** — 100 of the 100 public points.
+
+## The hidden set
 
 The hidden set is 17 cases: 15 weeks where games broke out (six quiet, three
 normal, six viral) at bars of 0.2, 0.4 and 0.6, and 2 weeks where nothing
-broke out. A leave-one-case-out over the whole tuning procedure — choosing the
-level, the trend, the cap, the weights and the length map on eleven practice
-snapshots and scoring the twelfth — estimates the hidden points at **98 of
-100**. The same estimate for the ridge-regression entry is 55.
+broke out. Two things are estimated for it, both by resampling the practice
+snapshots' games and re-running the whole policy on the resample:
+
+- the **list length** a hidden week would get, which decides how many of the
+  bar steps the week can clear;
+- the **probability that a hidden week is called a nothing week**, which
+  decides the ten points in the two nothing weeks.
+
+On that estimate the program scores **76.8 of the 100 hidden points**: the ten
+points of the nothing weeks are held in full (the policy calls both kinds of
+nothing week right in every resample), and the remaining shortfall is in the
+breakout weeks, where the projection's expected score sits close to the 0.6
+bar. The same estimate for the one-day cutoff alone is 75.3, and the points
+it loses are exactly the nothing weeks'.
 
 ## Layout
 

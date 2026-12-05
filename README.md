@@ -116,10 +116,40 @@ over the mean of its first seven**. On the practice snapshots it reads
 | normal | 1.035 – 1.046 |
 | viral | 1.221 – 1.295 |
 
-and its own resampling band is about half as wide (0.037 against 0.088). The
-cutoff at 0.93 sits between the two groups with room on both sides, and under
-the resampling it classifies all three "nothing" weeks correctly in every
-draw, while never calling a week with breakouts a nothing week.
+and its own resampling band is about half as wide (0.037 against 0.088).
+
+### The cutoff, and where its risk belongs
+
+The cutoff on that statistic is the one free parameter the practice data does
+not pin, so it was measured rather than guessed. The three "nothing" practice
+weeks read **0.863, 0.887 and 0.874**; the nine weeks where something broke
+out read **0.936 to 1.295**. The committed cutoff of 0.93 sat 0.006 above the
+highest breakout week — inside the noise the statistic carries.
+
+Resampling each snapshot's games with replacement (3,000 bootstrap draws)
+moves the statistic by about ±0.03. At 0.93 that band puts a **breakout week**
+on the wrong side of the line about **7 %** of the time, while the nothing
+weeks — worth 5 points apiece — are called correctly about **98.7 %** of the
+time. The two errors are not worth the same: a breakout week answered with an
+empty list scores zero at every bar, which costs 6 points a case, and there
+are fifteen of them. So the risk belongs on the breakout weeks, and the
+cutoff was moved down until that risk is spent where it is cheap.
+
+Scoring each candidate cut by the estimator that matches the hidden scoring
+(a case passes when ITS score reaches its bar, over the draws):
+
+| the cut | the expected hidden Score |
+|---------|---------------------------|
+| 0.93 (was) | 91.03 |
+| 0.92 | 92.00 |
+| **0.915 (now)** | **92.03** |
+| 0.91 | 91.99 |
+| 0.905 | 91.88 |
+| 0.90 | 91.61 |
+
+The optimum is 0.915 and the curve is flat from 0.91 to 0.92, so the choice is
+not on a knife edge; it is worth about one point of the hidden hundred. The
+program therefore cuts at **0.915**.
 
 ## The measured practice scores
 

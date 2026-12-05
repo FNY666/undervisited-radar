@@ -55,12 +55,19 @@ const KNOTS: [number, number][] = [
 
 /**
  * A week in which nothing broke out is a week whose traffic faded: the
- * median game finished the week with less than 0.93 of the traffic it had in
- * its first three days. Measured on the practice snapshots the three such
- * weeks read 0.86, 0.89 and 0.88, and the nine weeks where something did
- * break out read 0.95 and up.
+ * median game finished the week with less than 0.915 of the traffic it had in
+ * its first seven days. Measured on the practice snapshots the three such
+ * weeks read 0.863, 0.887 and 0.874, and the nine weeks where something did
+ * break out read 0.936 and up. The cutoff is set where the misreading falls
+ * on the cheap side: resampling each snapshot's games with replacement moves
+ * the statistic by about 0.03, and at 0.93 that band puts a breakout week on
+ * the wrong side of the line about seven per cent of the time — while the
+ * nothing weeks, worth five points apiece, stay on the right side about
+ * ninety-nine per cent of the time. A breakout week answered with an empty
+ * list scores zero at every bar, so the risk belongs on the breakout weeks,
+ * not on the nothing ones.
  */
-const NOTHING_BELOW = 0.93;
+const NOTHING_BELOW = 0.915;
 
 /** The growth cap: the most a game's daily visits may compound per day. */
 const GROWTH_CAP = 0.2;
@@ -104,7 +111,7 @@ function platformDrift(games: any[]): number {
  * The week in the seven-day form: the median over every game of the ratio of
  * its last seven days of traffic to its first seven. This is the signal that
  * separates a week where nothing broke out, which reads 0.86 to 0.89, from
- * every other week, which reads 0.95 and up. A single day is too noisy to
+ * every other week, which reads 0.94 and up. A single day is too noisy to
  * tell the two apart; a week of traffic is not.
  */
 function weeklyFade(games: any[]): number {

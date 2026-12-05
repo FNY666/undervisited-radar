@@ -63,12 +63,16 @@ const KNOTS: [number, number][] = [
  * Two independent instruments put the cutoff in the same place.
  *
  * The bootstrap resamples each snapshot's games with replacement, 3,000
- * draws, and moves the statistic by about 0.03. At 0.93 that band puts a
- * breakout week on the wrong side of the line about seven per cent of the
- * time, while the nothing weeks are called right about 98.7 per cent of the
- * time. Scored by the estimator that matches the hidden scoring (a case
- * passes when ITS score reaches its bar, over the draws) the cut is worth
- * 91.03 at 0.93, 92.00 at 0.92 and 92.03 at 0.915.
+ * draws, and moves the statistic by about 0.03. The risk belongs on the
+ * breakout weeks: an empty list there scores zero at every bar, while a
+ * nothing week read as an ordinary week still scores, because its week is
+ * quiet. On this statistic, at the cut 0.915, a breakout week is misread
+ * 0.0 per cent of the time and a nothing week 0.2 per cent; on the older
+ * statistic, the last seven days over the first THREE, the same cut misreads
+ * a breakout week 7.0 per cent of the time. Scored by the estimator that
+ * matches the hidden scoring (a case passes when ITS score reaches its bar,
+ * over the draws) the cut is worth 91.03 at 0.93, 92.00 at 0.92 and 92.03 at
+ * 0.915.
  *
  * The bootstrap resamples the games WITH replacement, which inflates a
  * median's spread, so it does not get the last word. The pool subsample

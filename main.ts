@@ -58,7 +58,7 @@ const KNOTS: [number, number][] = [
  * median game finished the week with less than 0.915 of the traffic it had in
  * its first seven days. Measured on the practice snapshots the three such
  * weeks read 0.863, 0.887 and 0.874, and the nine weeks where something did
- * break out read 0.936 and up.
+ * break out read 0.946 and up.
  *
  * Two independent instruments put the cutoff in the same place.
  *

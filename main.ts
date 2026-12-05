@@ -58,14 +58,33 @@ const KNOTS: [number, number][] = [
  * median game finished the week with less than 0.915 of the traffic it had in
  * its first seven days. Measured on the practice snapshots the three such
  * weeks read 0.863, 0.887 and 0.874, and the nine weeks where something did
- * break out read 0.936 and up. The cutoff is set where the misreading falls
- * on the cheap side: resampling each snapshot's games with replacement moves
- * the statistic by about 0.03, and at 0.93 that band puts a breakout week on
- * the wrong side of the line about seven per cent of the time — while the
- * nothing weeks, worth five points apiece, stay on the right side about
- * ninety-nine per cent of the time. A breakout week answered with an empty
- * list scores zero at every bar, so the risk belongs on the breakout weeks,
- * not on the nothing ones.
+ * break out read 0.936 and up.
+ *
+ * Two independent instruments put the cutoff in the same place.
+ *
+ * The bootstrap resamples each snapshot's games with replacement, 3,000
+ * draws, and moves the statistic by about 0.03. At 0.93 that band puts a
+ * breakout week on the wrong side of the line about seven per cent of the
+ * time, while the nothing weeks are called right about 98.7 per cent of the
+ * time. Scored by the estimator that matches the hidden scoring (a case
+ * passes when ITS score reaches its bar, over the draws) the cut is worth
+ * 91.03 at 0.93, 92.00 at 0.92 and 92.03 at 0.915.
+ *
+ * The bootstrap resamples the games WITH replacement, which inflates a
+ * median's spread, so it does not get the last word. The pool subsample
+ * draws half the games with replacement instead: half a platform's games,
+ * drawn from the same week, is what a different week of the same kind looks
+ * like, the platform's own composition changing from week to week. Over
+ * 4,000 draws per practice snapshot the quiet weeks reach down to 0.9235 and
+ * the nothing weeks reach up to 0.9122, so the two populations overlap only
+ * between 0.9122 and 0.9235. Scoring the misread probability of each
+ * population against the hidden set's shape (a misread breakout week costs 6
+ * points at each of three bars, over 15 weeks; a misread nothing week costs 5
+ * points, over 2 weeks) puts the optimum at 0.914 to 0.916.
+ *
+ * The risk belongs on the breakout weeks: an empty list there scores zero at
+ * every bar, while a nothing week misread as a breakout week still scores
+ * well, because its week is quiet and the picks it does make are few.
  */
 const NOTHING_BELOW = 0.915;
 

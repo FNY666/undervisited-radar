@@ -63,21 +63,6 @@ reads the length off a piecewise-linear map from the drift, whose knots were
 measured on the practice set: two by 0.90, three by 1.05, four by 1.25, ten
 from 1.45 up.
 
-A normal week gets one pick more than that. The score divides by the sum of
-`1/log2(i+2)` over `max(len(picks), min(len(breakouts), 10))`, so a pick
-added to a list **shorter than the number of breakouts** does not enlarge
-the divisor and cannot dilute the score: it adds `1/log2(5)` of a point when
-it is a breakout and nothing when it is not. The kit's rules give a normal
-week four to eight breakouts, against the list of three the map asks for, so
-the fourth pick is free; the practice set's own normal weeks hold five,
-four and seven breakouts, so it is free there too. On the whole-policy
-bootstrap over five seeds, taking the extra pick in a normal week is worth
-**+0.56** of the hidden hundred (0.50, 0.54, 0.62, 0.50 and 0.54 on the
-five streams), and the risk of reading a quiet week as a normal one is
-0.45 % of the normal-week draws, which cost 2.2 points against 235 gained.
-The extra pick is taken only in a normal week: a quiet week holds two to
-four breakouts against a list of two, where a third pick is not free.
-
 ### 3. The ranking, as a projection
 
 Measured on the practice snapshots: by **every single feature** the breakouts

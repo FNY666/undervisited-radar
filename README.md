@@ -54,8 +54,8 @@ at least 1.166 in every other).
 The score divides the gain by the sum of `1/log2(i+2)` over
 `max(len(picks), min(len(breakouts), 10))`. A list longer than the number of
 breakouts is expensive — with two breakouts, ten picks cap the score at 0.36,
-under the 0.4 bar — while a shorter list only forfeits extra hits, since the
-breakouts sit at ranks 5 to 25 and only the first ten can ever be picked.
+under the 0.4 bar — while a shorter list only forfeits extra hits, since
+only the first ten picks can ever be picked.
 
 The length therefore follows the number of breakouts the kind of week implies,
 and a little under it: nothing 0, quiet 2, normal 3, viral 10. The program
@@ -66,10 +66,14 @@ from 1.45 up.
 ### 3. The ranking, as a projection
 
 Measured on the practice snapshots: by **every single feature** the breakouts
-sit at ranks 5 to 25 of the eligible pool, never at the top. They are a
-distinct population — young games, a rising level, a real favourites share —
-not the top of one feature's tail, so a hand-weighted score over the top of the
-tail scores zero.
+sit in the body of the eligible pool, never at the top of one feature's tail.
+Ranking each feature on its own and taking each case's median breakout rank,
+the fourteen features put it between the 8th and the 160th place, with the
+best of them (the last day's visits, the mean of the last three, the slope)
+in the 16th to 29th place on the median. They are a distinct population —
+young games, a rising level, a real favourites share — and the features that
+point at them are not the ones that point at the head of the pool, so a
+hand-weighted score over the top of the tail scores zero.
 
 What separates them is a projection. For each eligible game the program takes
 
@@ -87,13 +91,17 @@ session length — with small weights.
 
 A ridge regression on the breakout flag over fourteen features, fitted on the
 practice snapshots, was measured as the alternative and reached a mean score of
-0.586 under a leave-one-case-out. The projection reaches 0.622 on the same
-twelve, and the two agree on the list length but not on the picks: the
-regression's top picks on `p01` all had a ratio of 4.0, the cap on the ratio,
-which means their previous week was near zero. They are spikes, and the brief
-says the program "has to decide which of them are genuinely on the way up
-rather than carried by a single spike". The projection weighs the level and the
-trend separately, so the sustained risers it misses no longer cost.
+0.586 under a leave-one-case-out. The projection reaches 0.754 on the same
+twelve, under the same protocol — each model's list length is the case's own
+breakout count, so only the ranking differs. The two agree on the list length
+but not on the picks: the regression's top picks are spikes. Over the twelve
+cases, 28 of the regression's 120 top-ten picks are games whose previous three
+days were zero, against none of the projection's; on `p01`, three of the
+regression's top four carry the ratio 4.0, the value that feature takes when
+the previous three days are zero. The brief says the program "has to decide
+which of them are genuinely on the way up rather than carried by a single
+spike". The projection weighs the level and the trend separately, so the
+sustained risers it misses no longer cost.
 
 ## The week where nothing broke out
 
@@ -134,13 +142,23 @@ instruments place the cutoff, and they agree.
 
 #### 1. The bootstrap
 
-Resampling each snapshot's games with replacement (3,000 bootstrap draws)
-moves the statistic by about ±0.03. At 0.93 that band puts a **breakout week**
-on the wrong side of the line about **7 %** of the time, while the nothing
-weeks — worth 5 points apiece — are called correctly about **98.7 %** of the
-time. The two errors are not worth the same: a breakout week answered with an
-empty list scores zero at every bar, which costs 6 points a case over fifteen
-such weeks, so the risk belongs on the breakout weeks.
+Resampling each snapshot's games with replacement (4,000 bootstrap draws)
+moves the statistic by about 0.037 — the fifth to the ninety-fifth percentile
+of the bootstrap of each nothing week. On the fade, at the committed cut of
+0.915, that band puts a **breakout week** on the wrong side of the line
+**0.0 %** of the time and calls the nothing weeks right **99.8 %** of the
+time. The two errors are not worth the same: a breakout week answered with
+an empty list scores zero at every bar, which costs 6 points a case over
+fifteen such weeks, so the risk belongs on the breakout weeks.
+
+That margin is the reason for the second statistic. The older one, the last
+seven days over the first **three**, is noisier: at the same cut of 0.915
+it misreads a breakout week **7.0 %** of the time, and at the old cut of
+0.93 it misreads **15.5 %**. Read on its own, the fade at 0.93 would look
+safe (a breakout week misread 1.0 % of the time), but 0.93 is 0.016 below
+the lowest breakout week the fade reads, so the margin there is carried by
+the practice set alone rather than by the noise band. The committed cut
+moves the decision to where the band is thinnest.
 
 Scoring each candidate cut by the estimator that matches the hidden scoring
 (a case passes when its score reaches its bar): this bootstrap moves the
@@ -168,12 +186,13 @@ answers the second question, drawing a **subsample** of the pool instead — hal
 the games, with replacement — because half a platform's games, taken from the
 same week, is what another week of the same kind looks like.
 
-Over 4,000 draws per practice snapshot, the quiet weeks reach down to
-**0.9235** and the nothing weeks reach up to **0.9122**: the populations
-overlap only between 0.9122 and 0.9235. Scoring each population's misread
-probability against the hidden set's shape — a misread breakout week costs the
-6 points of that week, over 15 weeks, a misread nothing week its 5 points,
-over 2 weeks — puts the optimum at **0.914 – 0.916**:
+Over 4,000 draws per practice snapshot, the middle 98 % of the breakout
+weeks' draws runs from **0.9237** up, and the middle 98 % of the nothing
+weeks' runs up to **0.9122**: the two bands leave a gap between 0.9122 and
+0.9237. Scoring each population's misread probability against the hidden
+set's shape — a misread breakout week costs the 6 points of that week, over
+15 weeks, a misread nothing week its 5 points, over 2 weeks — puts the
+optimum at **0.914 – 0.916**:
 
 | the cut | breakout weeks misread | nothing weeks misread | expected hidden Score |
 |---------|------------------------|-----------------------|----------------------|

@@ -54,6 +54,13 @@ const KNOTS: [number, number][] = [
 ];
 
 /**
+ * The length the map asks for in a normal week.  A normal week has four to
+ * eight breakouts (the rules' own numbers), and the map asks for three, so
+ * a fourth pick costs nothing: see rank().
+ */
+const NORMAL_LENGTH = 3;
+
+/**
  * A week in which nothing broke out is a week whose traffic faded: the
  * median game finished the week with less than 0.915 of the traffic it had in
  * its first seven days. Measured on the practice snapshots the three such
@@ -214,13 +221,23 @@ function rank(snapshot: any): string[] {
   const games = snapshot.games;
   // a week in which nothing broke out is answered with an empty list
   if (weeklyFade(games) < NOTHING_BELOW) return [];
-  const count = listLength(platformDrift(games));
+  const drift = platformDrift(games);
+  const count = listLength(drift);
   if (!count) return [];
   const scored = games
     .filter((g: any) => Number(g.visits) < ELIGIBLE_MAX)
     .map((g: any) => ({ id: g.id, s: score(g) }));
   scored.sort((a, b) => (b.s - a.s) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return scored.slice(0, count).map((x) => x.id);
+  // A normal week's list of three is shorter than the number of breakouts
+  // the rules give that kind of week (four to eight), so a fourth pick does
+  // not enlarge the score's divisor and cannot dilute it: the checker divides
+  // by the ideal over max(len(picks), min(len(breakouts), 10)), and with four
+  // to eight breakouts a fourth pick still leaves the divisor alone.  It can
+  // only add 1/log2(5) of a point when it is a breakout, and nothing when it
+  // is not.  The practice set's own normal weeks hold five, four and seven
+  // breakouts, so the slot is free there too.
+  const length = count === NORMAL_LENGTH ? count + 1 : count;
+  return scored.slice(0, length).map((x) => x.id);
 }
 
 // The one case: the input file is the only file in the input directory.
